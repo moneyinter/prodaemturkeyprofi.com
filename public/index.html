@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Site</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap&subset=cyrillic" rel="stylesheet" />
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <style>
+      :root { --font-base: 'Montserrat', 'Segoe UI', Arial, sans-serif; }
+  /* ==== Lead capture modal ==== */
+  .lead-backdrop { position: fixed; inset: 0; background: rgba(15,23,34,0.55); backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; z-index: 1000; animation: fadeIn 0.25s ease; }
+  .lead-modal { background:#fff; width: clamp(320px, 60vw, 640px); border-radius: 26px; padding:48px 54px 56px; box-shadow:0 12px 40px -8px rgba(0,0,0,0.25); position:relative; font-family: var(--font-base); }
+  .lead-close { position:absolute; top:14px; right:14px; width:38px; height:38px; border:none; border-radius:50%; background:#e7e9ec; cursor:pointer; font-size:18px; font-weight:600; color:#333; display:flex; align-items:center; justify-content:center; }
+  .lead-close:hover { background:#dadde1; }
+  .lead-heading { font-size:30px; font-weight:700; margin:0 0 12px; line-height:1.15; }
+  .lead-accent-line { font-size:30px; font-weight:600; margin:0 0 24px; color:#5D6F60; line-height:1.15; }
+  .lead-text { font-size:15px; line-height:1.55; color:#2d3947; margin:0 0 30px; }
+  .lead-form { display:flex; flex-wrap:wrap; gap:16px; }
+  .lead-input { flex:1 1 260px; padding:16px 20px; font-size:16px; border:1px solid #cfd5dc; border-radius:14px; outline:none; font-family:var(--font-base); }
+  .lead-input:focus { border-color:#5D6F60; box-shadow:0 0 0 3px rgba(93,111,96,0.25); }
+  .lead-submit { background:#151e2e; color:#fff; border:none; border-radius:16px; padding:16px 34px; font-size:16px; font-weight:600; cursor:pointer; font-family:var(--font-base); }
+  .lead-submit:hover { background:#1f2c42; }
+  .lead-disclaimer { font-size:12px; line-height:1.4; color:#6b7785; margin:18px 0 0; }
+  @media (max-width: 640px){ .lead-modal { padding:34px 28px 42px; } .lead-heading, .lead-accent-line { font-size:24px; } }
+  @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+      .steps-section.section-full {
+        background: #fff;
+        min-height: calc(100vh - 55px);
+        height: calc(100vh - 55px);
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+  justify-content: flex-start;
+  padding: 10% 0 0 0; /* заголовок на ~10% высоты секции */
+      }
+      .steps-title {
+        font-size: 32px;
+        font-weight: 700;
+        margin-bottom: 10px;
+        color: #222;
+        text-align: center;
+      }
+      .steps-subtitle {
+        font-size: 18px;
+        color: #888;
+        margin-bottom: 38px;
+        text-align: center;
+      }
+    .steps-row {
+  --steps-gap: 44px; /* немного меньше для вписывания */
+  display: flex;
+  gap: var(--steps-gap);
+  justify-content: center;
+  margin-top: 12.5vh;
+  margin-bottom: 0;
+  flex-wrap: nowrap; /* не переносим */
+  width: 100%;
+  max-width: 1320px;
+  position: relative;
+      }
+    .step-item {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+  width: 280px; /* уменьшили чтобы уместились 4 вместе */
+        margin-bottom: 0;
+        position: relative;
+      }
+      /* стрелочки между карточками */
+      .step-item:not(:last-child)::after {
+        content: '➜';
+        position: absolute;
+        top: 60px;
+        left: 100%;
+        font-size: 30px;
+        line-height: 1;
+        color: #5D6F60;
+        opacity: 0.85;
+        transform: translateX(calc(var(--steps-gap)/2 - 19px)); /* сдвиг чуть левее для визуального баланса */
+      }
+      @media (max-width: 1150px) { .step-item:not(:last-child)::after { display: none; } }
+      .step-number {
+        font-size: 34px;
+        font-weight: 600;
+        color: #222;
+        margin-bottom: 0;
+        margin-top: 0;
+        /* под 2-3 строки уменьшенного текста */
+        height: 110px;
+  display: flex;
+  align-items: flex-start; /* текст сверху */
+  line-height: 1.05;
+        /* убрали word-break чтобы не резало слова по буквам */
+      }
+      .step-label {
+        font-size: 28px;
+        font-weight: 500;
+        color: #111;
+        margin-bottom: 0;
+        margin-top: 0;
+        line-height: 1.1;
+      }
+  /* убраны линии и стрелки: оставлен только текст */
+      .step-desc {
+        font-size: 15px;
+        color: #444;
+        margin-bottom: 0;
+        font-weight: 400;
+      }
+      /* ===== Section 7: Doubts (Q&A) ===== */
+      .doubts-section.section-full {
+        /* фон берётся из .gray при добавлении класса gray */
+        min-height: calc(100vh - 55px);
+        height: calc(100vh - 55px);
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 0 20px;
+      }
+      .doubts-title {
+        font-size: 32px;
+        font-weight: 700;
+        margin-bottom: 54px;
+        color: #222;
+        text-align: center;
+      }
+      .doubts-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 80px 56px; /* вертикальный / горизонтальный */
+        width: 100%;
+        max-width: 1320px;
+      }
+      .doubt-item {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .doubt-q {
+        font-size: 24px;
+        font-weight: 700;
+        line-height: 1.2;
+        color: #111;
+        margin: 0 0 12px 0;
+        position: relative;
+        padding-left: 28px;
+      }
+      .doubt-q:before {
+        content: '❓';
+        position: absolute;
+        left: 0;
+        top: 0;
+        font-size: 26px;
+        line-height: 1;
+        color: #d02d55; /* розовый/красный оттенок как на скрине */
+      }
+      .doubt-a {
+        font-size: 15px;
+        line-height: 1.35;
+        color: #555;
+        margin: 0;
+        position: relative;
+        padding-left: 28px;
+      }
+      .doubt-a:before {
+        content: '👉';
+        position: absolute;
+        left: 0;
+        top: 0;
+        font-size: 18px;
+        line-height: 1;
+        color: #c3962f; /* золотистый */
+      }
+      /* ===== Section 8: Tariffs ===== */
+      .tariffs-section.section-full {
+        background: #fff; /* исходный белый фон */
+        min-height: calc(100vh - 55px);
+        height: calc(100vh - 55px);
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        padding-top: 90px; /* место над заголовком */
+        position: relative;
+        overflow: hidden;
+      }
+      .tariffs-bg { position: absolute; inset:0; z-index:0; pointer-events:none; }
+      .tariffs-bg:after { content:''; position:absolute; inset:0; background:rgba(255,255,255,0.75); } /* лёгкое высветление */
+      .tariffs-bg-video { width:100%; height:100%; object-fit:cover; display:block; filter: saturate(1.05) contrast(1.05); }
+      .tariffs-section.section-full > :not(.tariffs-bg) { position: relative; z-index: 1; }
+      /* удалены стили видео-фона */
+      .tariffs-title {
+        font-size: 34px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        color: #111;
+        margin: 0 0 18px 0;
+        text-align: center;
+      }
+      .tariffs-subtitle {
+        font-size: 16px;
+        color: #444;
+        margin: 0 0 56px 0;
+        text-align: center;
+        max-width: 880px;
+      }
+      .tariffs-row {
+        display: flex;
+        gap: 36px; /* уменьшили gap чтобы уместить 5 карточек */
+        flex-wrap: wrap;
+        justify-content: center;
+        width: 100%;
+        max-width: 1320px;
+  align-items: stretch; /* все карточки одинаковой высоты по самой высокой */
+      }
+      .tariff-card {
+        background: #f0f0f0; /* серый фон карточки */
+        border: 1px solid #d5d5d5;
+        border-radius: 2px;
+        width: 230px; /* уменьшено чтобы поместилось 5 карточек в ряд */
+        padding: 38px 28px 42px;
+        box-sizing: border-box;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        position: relative;
+      }
+      .tariff-name {
+        font-size: 20px;
+        font-weight: 600;
+        color: #111;
+        line-height: 1.25;
+  margin: 0 0 24px 0;
+  height: 72px; /* фиксированная высота для всех карточек (2 строки + запас) */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+      }
+      .tariff-price {
+        font-size: 28px;
+        font-weight: 700;
+        color: #111;
+  margin: 0 0 32px 0; /* одинаковый нижний отступ под цену */
+      }
+      .tariff-btn {
+        background: #4e5a54; /* тёмно-зелёно-серый как на скрине */
+        color: #fff;
+        border: none;
+        font-size: 16px;
+        font-weight: 600;
+        padding: 14px 36px;
+        border-radius: 50px;
+        cursor: pointer;
+        transition: background .2s ease;
+  margin-top: auto; /* кнопка у нижней границы карточки */
+  width: 100%;
+  max-width: 188px;
+      }
+      .tariff-btn:hover { background: #435049; }
+      .tariff-card.promo {
+        background: #fff9f9; /* лёгкий оттенок чтобы выделить */
+        border-color: #f3b5c1;
+      }
+      .tariff-card.promo .tariff-price { color: #c42850; }
+      .promo-badge {
+        position: absolute;
+        top: -12px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #d02d55;
+        color: #fff;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 4px 10px 5px;
+        border-radius: 20px;
+        letter-spacing: .5px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.12);
+        white-space: nowrap;
+      }
+      /* ===== Section 9: About creators ===== */
+      .creators-section.section-full {
+        background: #f7f7f7;
+        min-height: calc(100vh - 55px);
+        height: calc(100vh - 55px);
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        padding: 80px 40px 60px;
+      }
+      .creators-inner {
+        width: 100%;
+        max-width: 1380px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 60px;
+        align-items: center;
+        margin-top: 60px;
+      }
+      .creators-title {
+        font-size: 46px;
+        font-weight: 600;
+        text-align: center;
+        color: #111;
+        position: relative;
+      }
+      .creators-title:after {
+        content: '';
+        width: 120px;
+        height: 4px;
+        background: #111;
+        position: absolute;
+        left: 50%;
+        bottom: -20px;
+        transform: translateX(-50%);
+        border-radius: 2px;
+      }
+      .creators-text {
+        font-size: 21px;
+        line-height: 1.55;
+        color: #111;
+        font-weight: 400;
+        max-width: 660px;
+        letter-spacing: .2px;
+      }
+      .creators-text p {
+        margin: 0 0 20px 0;
+      }
+      .creators-text p:last-child { margin-bottom: 0; }
+      @supports (hyphens:auto) {
+        .creators-text { hyphens: auto; }
+      }
+      .creators-photo-box {
+        background: #dadada;
+        position: relative;
+        min-height: 440px;
+        border-radius: 0;
+        overflow: hidden;
+        display: flex;
+        justify-content: center;
+        align-items: flex-end;
+      }
+      .creators-photo-box img.creators-photo-img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center center;
+        display: block;
+      }
+      .creators-photo-box:before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(75deg, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0) 35%, rgba(255,255,255,0) 65%, rgba(255,255,255,0.3) 100%);
+        pointer-events: none;
+      }
+      .creator-figure {
+        width: 240px;
+        height: 300px;
+        background: #b9bcc0;
+        border-radius: 20px 20px 0 0;
+        position: relative;
+        margin: 0 80px 40px;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+      }
+      .creator-figure:before {
+        content: '';
+        position: absolute;
+        top: -120px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 200px;
+        height: 200px;
+        background: #b9bcc0;
+        border-radius: 50%;
+      }
+      .creators-photo-label {
+        position: absolute;
+        right: 16px;
+        bottom: 16px;
+        background: #fff;
+        font-size: 14px;
+        padding: 6px 14px;
+        border-radius: 16px;
+        color: #333;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      }
+      @media (max-width: 1100px) {
+        .creators-inner { grid-template-columns: 1fr; gap: 50px; }
+        .creators-text { font-size: 20px; }
+        .creators-photo-box { min-height: 380px; }
+        .creator-figure { margin: 0 40px 40px; width: 200px; height: 260px; }
+        .creator-figure:before { width: 160px; height: 160px; top: -100px; }
+      }
+      @media (max-width: 640px) {
+        .creators-section.section-full { padding: 70px 24px 50px; }
+        .creators-title { font-size: 40px; }
+        .creators-inner { margin-top: 50px; }
+        .creators-text { font-size: 18px; }
+      }
+      /* ===== Section 10: Reviews (marquee) ===== */
+      .reviews-section.section-full {
+        background: #fff;
+        min-height: calc(100vh - 55px);
+        height: calc(100vh - 55px);
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        padding: 80px 0 60px;
+        overflow: hidden;
+      }
+      .reviews-title {
+        font-size: 40px;
+        font-weight: 700;
+        text-align: center;
+        color: #111;
+        margin: 0 0 56px;
+        position: relative;
+      }
+      .reviews-title:after {
+        content: '';
+        width: 100px;
+        height: 4px;
+        background: #111;
+        position: absolute;
+        left: 50%;
+        bottom: -20px;
+        transform: translateX(-50%);
+        border-radius: 2px;
+      }
+      .reviews-track-wrapper { width: 100%; overflow: hidden; mask-image: linear-gradient(to right, transparent 0, #000 8%, #000 92%, transparent 100%); }
+      .reviews-track {
+        display: flex;
+        width: max-content;
+        animation: scroll-left 60s linear infinite;
+      }
+      .reviews-track.reverse { animation: scroll-right 66s linear infinite; margin-top: 44px; }
+      @keyframes scroll-left { from { transform: translateX(0); } to { transform: translateX(-66.666%); } }
+  @keyframes scroll-right { from { transform: translateX(-66.666%); } to { transform: translateX(0); } }
+      .review-card {
+        width: 320px;
+        background: #f7f7f7;
+        border: 1px solid #e2e2e2;
+        border-radius: 12px;
+        padding: 20px 22px 24px;
+        box-sizing: border-box;
+        margin: 0 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        font-size: 15px;
+        line-height: 1.45;
+        color: #222;
+        position: relative;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+      }
+      .review-card:before { content: '“'; position: absolute; font-size: 54px; line-height: 1; top: 10px; left: 14px; color: #dcdcdc; font-family: Georgia, serif; }
+      .review-card .review-text { margin-top: 10px; }
+      .review-author { font-weight: 600; font-size: 14px; color: #444; }
+      .review-role { font-size: 12px; color: #777; }
+      .reviews-section:hover .reviews-track, .reviews-section:hover .reviews-track.reverse { animation-play-state: paused; }
+      @media (max-width: 900px) {
+        .reviews-title { font-size: 34px; }
+        .review-card { width: 280px; }
+      }
+      @media (max-width: 600px) {
+        .reviews-section.section-full { padding: 70px 0 50px; }
+        .reviews-title { font-size: 30px; }
+        .review-card { width: 240px; margin: 0 14px; }
+      }
+      @media (max-width: 1100px) {
+        .tariffs-row { gap: 32px; }
+        .tariff-card { width: 210px; }
+      }
+      @media (max-width: 960px) {
+        .tariff-card { width: 300px; }
+      }
+      @media (max-width: 640px) {
+        .tariffs-section.section-full { padding-top: 70px; }
+        .tariff-card { width: 100%; max-width: 420px; }
+      }
+      @media (max-width: 1200px) {
+        .doubts-grid { grid-template-columns: repeat(3, 1fr); }
+      }
+      @media (max-width: 900px) {
+        .doubts-grid { grid-template-columns: repeat(2, 1fr); gap: 64px 40px; }
+      }
+      @media (max-width: 560px) {
+        .doubts-grid { grid-template-columns: 1fr; gap: 48px 0; }
+        .doubts-title { font-size: 28px; margin-bottom: 40px; }
+      }
+      .features-section.section-full {
+        min-height: calc(100vh - 55px);
+        height: calc(100vh - 55px);
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+      }
+      .features-title {
+        font-size: 32px;
+        font-weight: 700;
+        margin-bottom: 10px;
+        color: #222;
+        text-align: center;
+      }
+      .features-subtitle {
+        font-size: 18px;
+        color: #888;
+        margin-bottom: 38px;
+        text-align: center;
+      }
+      .features-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-rows: repeat(2, auto);
+        gap: 44px 48px;
+        justify-items: center;
+        width: 100%;
+        max-width: 1100px;
+        margin: 0 auto;
+      }
+      .feature-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        max-width: 320px;
+      }
+      .feature-icon {
+        width: 90px;
+        height: 90px;
+        margin-bottom: 18px;
+        color: #bbb;
+        display: block;
+      }
+      .feature-label {
+        font-size: 21px;
+        font-weight: 700;
+        color: #222;
+        margin-bottom: 8px;
+        text-align: center;
+      }
+      .feature-desc {
+        font-size: 16px;
+        color: #888;
+        text-align: center;
+        margin-bottom: 0;
+      }
+      .audience-section.section-full {
+        background: #fff;
+        min-height: calc(100vh - 55px);
+        height: calc(100vh - 55px);
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+      }
+      .audience-title {
+        font-size: 32px;
+        font-weight: 700;
+        margin-bottom: 10px;
+        color: #444;
+        text-align: center;
+      }
+      .audience-subtitle {
+        font-size: 18px;
+        color: #888;
+        margin-bottom: 38px;
+        text-align: center;
+      }
+      .audience-row {
+        display: flex;
+        gap: 32px;
+        justify-content: center;
+        margin-bottom: 0;
+        flex-wrap: wrap;
+      }
+      .audience-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 260px;
+      }
+      .audience-icon {
+        width: 110px;
+        height: 110px;
+        margin-bottom: 18px;
+        color: #aaa;
+        display: block;
+      }
+      .audience-label {
+        font-size: 22px;
+        font-weight: 700;
+        color: #555;
+        margin-bottom: 8px;
+        text-align: center;
+      }
+      .audience-desc {
+        font-size: 16px;
+        color: #888;
+        text-align: center;
+        margin-bottom: 0;
+      }
+      .benefits-section.section-full {
+        background: #f0f0f0 !important;
+        min-height: calc(100vh - 55px);
+        height: calc(100vh - 55px);
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+      }
+      .benefits-title {
+        font-size: 32px;
+        font-weight: 700;
+        margin-bottom: 10px;
+        color: #444;
+        text-align: center;
+      }
+      .benefits-subtitle {
+        font-size: 18px;
+        color: #888;
+        margin-bottom: 38px;
+        text-align: center;
+      }
+      .benefits-row {
+        display: flex;
+        gap: 32px;
+        justify-content: center;
+        margin-bottom: 0;
+        flex-wrap: wrap;
+      }
+      .benefit-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 260px;
+      }
+      .benefit-img {
+        width: 260px;
+        height: 170px;
+        object-fit: cover;
+        border-radius: 4px;
+        margin-bottom: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      }
+      .benefit-caption {
+        font-size: 15px;
+        color: #666;
+        margin-bottom: 18px;
+        text-align: center;
+        min-height: 36px;
+        font-weight: 500;
+      }
+      .benefit-title {
+        font-size: 22px;
+        font-weight: 700;
+        color: #555;
+        margin-bottom: 8px;
+        text-align: center;
+      }
+      .benefit-desc {
+        font-size: 16px;
+        color: #888;
+        text-align: center;
+        margin-bottom: 0;
+      }
+      .section-full.hero {
+        position: relative;
+        color: #fff;
+        overflow: hidden;
+        padding: 0;
+      }
+      .hero-bg {
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        z-index: 1;
+        pointer-events: none;
+        user-select: none;
+      }
+      .hero-overlay {
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(20, 30, 46, 0.55);
+        z-index: 2;
+        pointer-events: none;
+      }
+      .hero-pretitle {
+        font-size: 13px;
+        font-weight: 500;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        color: #e0e6f0;
+        margin-bottom: 18px;
+        margin-top: 0;
+        text-align: center;
+        opacity: 0.95;
+      }
+      .hero-brand {
+        font-size: 64px;
+        font-weight: 900;
+        letter-spacing: -2px;
+  color: #fff; /* neon white */
+  text-shadow: 0 0 4px rgba(255,255,255,0.55), 0 0 10px rgba(255,255,255,0.35);
+        margin-bottom: 0;
+        line-height: 1.05;
+        text-align: center;
+      }
+      .hero-desc {
+        font-size: 18px;
+        color: #fff;
+        margin-bottom: 0;
+        text-align: center;
+        font-weight: 400;
+        margin-top: 18px;
+        opacity: 0.95;
+      }
+      .hero-actions {
+        display: flex;
+        gap: 18px;
+        margin-top: 28px;
+        justify-content: center;
+      }
+      .hero-btn-main {
+        background: #5D6F60;
+        color: #fff;
+        border: none;
+        border-radius: 22px;
+        padding: 13px 38px;
+        font-size: 18px;
+        font-family: var(--font-base);
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        transition: background 0.2s;
+        display: inline-block;
+        line-height: 1.1;
+      }
+      .hero-btn-main:hover {
+        background: #4f5f52;
+      }
+  /* removed icon styles */
+      .hero-btn-secondary {
+        background: rgba(255,255,255,0.13);
+        color: #fff;
+        border: none;
+        border-radius: 22px;
+        padding: 13px 38px;
+        font-size: 18px;
+        font-family: var(--font-base);
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        transition: background 0.2s;
+      }
+      .hero-btn-secondary:hover {
+        background: rgba(255,255,255,0.22);
+      }
+      .hero-content {
+        position: relative;
+        z-index: 3;
+        max-width: 800px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+      }
+      .section-full.hero {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: stretch;
+        color: #fff;
+        overflow: hidden;
+        padding: 0;
+      }
+      .hero-bg {
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        z-index: 1;
+      }
+      .hero-overlay {
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(20, 30, 46, 0.55);
+        z-index: 2;
+      }
+      .section-full.hero {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-start;
+        color: #fff;
+        overflow: hidden;
+        padding: 0 60px;
+      }
+      .hero-bg {
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        z-index: 1;
+      }
+      .hero-overlay {
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(20, 30, 46, 0.65);
+        z-index: 2;
+      }
+      .hero-content {
+        position: relative;
+        z-index: 3;
+        max-width: 600px;
+        display: flex;
+        flex-direction: column;
+        gap: 28px;
+      }
+      .hero-title {
+        font-size: 38px;
+        font-weight: 800;
+        margin-bottom: 0;
+        letter-spacing: -1px;
+      }
+      .hero-brand {
+        font-size: 64px;
+        font-weight: 900;
+        letter-spacing: -2px;
+  color: #fff; /* neon white override */
+  text-shadow: 0 0 4px rgba(255,255,255,0.55), 0 0 10px rgba(255,255,255,0.35);
+        margin-bottom: 0;
+        line-height: 1.1;
+      }
+      .hero-desc {
+        font-size: 20px;
+        color: #e0e6f0;
+        margin-bottom: 0;
+      }
+      .hero-actions {
+        display: flex;
+        gap: 22px;
+        margin-top: 10px;
+      }
+      .hero-btn-main {
+        background: #5D6F60;
+        color: #fff;
+        border: none;
+        border-radius: 22px;
+        padding: 13px 38px;
+        font-size: 20px;
+        font-family: var(--font-base);
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        transition: background 0.2s;
+      }
+      .hero-btn-main:hover {
+        background: #4f5f52;
+      }
+      .hero-btn-secondary {
+        background: #232f47;
+        color: #fff;
+        border: none;
+        border-radius: 22px;
+        padding: 13px 38px;
+        font-size: 20px;
+        font-family: var(--font-base);
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        transition: background 0.2s;
+      }
+      .hero-btn-secondary:hover {
+        background: #2a3a5a;
+      }
+      .section-contacts {
+        background: #151e2e;
+        color: #fff;
+        display: flex;
+        flex-direction: column;
+  justify-content: flex-start;
+  min-height: 280px;
+  padding: 56px 0 0;
+        position: relative;
+      }
+      .contacts-content {
+  display: flex;
+  justify-content: flex-start;
+  align-items: flex-start; /* верхние линии ровно */
+  padding: 0 48px 40px 28px;
+  width: 100%;
+  max-width: none;
+  margin: 0 auto;
+  gap: 32px;
+      }
+      .contacts-left {
+        max-width: 520px;
+      }
+      .contacts-title {
+        font-size: 26px;
+        font-weight: 650;
+        margin: 0 0 14px;
+        letter-spacing: .5px;
+        position: relative;
+      }
+  .contacts-title:after {
+        content: '';
+        display: block;
+        width: 70px;
+        height: 4px;
+  background: #5D6F60;
+        border-radius: 2px;
+        margin-top: 12px;
+      }
+      .contacts-desc {
+        font-size: 16px;
+        line-height: 1.5;
+        color: #d4dae3;
+        margin: 0;
+      }
+      .contacts-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: flex-start;
+  margin-top: 0; /* вровень с заголовком */
+  margin-left: 320px; /* ещё дальше вправо */
+      }
+      .tg-btn {
+        background: #232f47;
+        color: #fff;
+        border: none;
+        border-radius: 22px;
+  padding: 0 34px;
+  font-size: 16px;
+  font-family: var(--font-base);
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+  align-items: center;
+  justify-content: center;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        transition: background 0.2s;
+  line-height: 1; height: 54px;
+  width: 260px;
+      }
+      .tg-btn:hover {
+        background: #2a3a5a;
+      }
+      .tg-btn .tg-ico {
+        width: 20px;
+        height: 20px;
+        margin-right: 8px;
+        vertical-align: middle;
+      }
+      .mail-btn {
+        background: #5D6F60;
+        color: #fff;
+        border: none;
+        border-radius: 22px;
+  padding: 0 38px;
+  font-size: 16px;
+  font-family: var(--font-base);
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        transition: background 0.2s;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  line-height: 1; height: 54px;
+  width: 260px;
+      }
+      .mail-btn:hover {
+        background: #4f5f52;
+      }
+      .contacts-footer { /* outer bar */
+        width: 100%;
+        background: #151e2e;
+  color: #5D6F60;
+        font-size: 13px;
+        padding: 0;
+        display: flex;
+        justify-content: center;
+        border-top: 1px solid #232f47;
+        box-sizing: border-box;
+        margin-top: auto;
+      }
+      .contacts-footer-inner { /* centered content */
+        width:100%;
+        max-width: 1400px; /* расширено чтобы 4 карточки (300px) + 3*52px gap помещались */
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+  padding: 10px 0 12px 28px;
+        box-sizing:border-box;
+      }
+      .contacts-copy { line-height:1.2; margin-left:0; padding-left:0; }
+      .contacts-footer-links {
+        display: flex;
+        gap: 18px;
+      }
+      .contacts-footer-links a {
+        color: #5D6F60;
+        text-decoration: none;
+        font-size: 13px;
+        transition: color 0.2s;
+      }
+      .contacts-footer-links a:hover {
+        color: #fff;
+      }
+      /* subtle gradient top separator */
+      .section-contacts:before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 70px;
+        background: linear-gradient(to bottom, rgba(255,255,255,0.4), rgba(21,30,46,0));
+        pointer-events: none;
+      }
+      @media (max-width: 900px) {
+        .contacts-content { flex-direction: column; align-items: flex-start; gap: 40px; padding: 0 40px 50px; }
+        .contacts-actions { flex-wrap: wrap; }
+        .contacts-title { font-size: 24px; }
+  .section-contacts { padding-top: 54px; }
+  .contacts-footer-inner { padding: 10px 0 12px; max-width: 100%; }
+      }
+      @media (max-width: 520px) {
+        .contacts-content { padding: 0 28px 50px; }
+        .tg-btn, .mail-btn { width: 100%; justify-content: center; }
+        .contacts-actions { gap: 16px; }
+  .contacts-footer-inner { padding: 10px 0 12px; }
+      }
+      .section-75 {
+        min-height: calc((100vh - 55px) * 0.75);
+        height: calc((100vh - 55px) * 0.75);
+        box-sizing: border-box;
+      }
+  body { margin: 0; overflow-x: hidden; font-family: var(--font-base); }
+      .sticky-billboard {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        background: #f8f8f6;
+        min-height: 55px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        display: flex;
+        align-items: center;
+      }
+      .billboard-inner {
+        width: 100%;
+        max-width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 32px;
+        height: 55px;
+      }
+  .logo { font-size: 22px; font-family: var(--font-base); display: flex; align-items: center; font-weight: 700; letter-spacing: -1px; }
+      .menu {
+        display: flex;
+        gap: 28px;
+        margin-left: 40px;
+      }
+  .menu a { color: #222; text-decoration: none; font-size: 15px; font-family: var(--font-base); font-weight: 400; transition: color 0.2s; }
+      .menu a:hover {
+        color: #5D6F60;
+      }
+  .access-btn { background: #5D6F60; color: #fff; border: none; border-radius: 22px; padding: 7px 32px; font-size: 16px; font-family: var(--font-base); font-weight: 600; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.04); transition: background 0.2s; }
+      .access-btn:hover {
+        background: #4f5f52;
+      }
+      .section {
+        min-height: 100px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+      }
+      .gray { background: #f0f0f0; }
+      .white { background: #fff; }
+      .section-full {
+        min-height: calc(100vh - 55px);
+        height: calc(100vh - 55px);
+        box-sizing: border-box;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="text/javascript">
+      const e = React.createElement;
+      function App() {
+        const [showLead, setShowLead] = React.useState(false);
+        const [phone, setPhone] = React.useState('');
+        React.useEffect(() => {
+          const timer = setTimeout(() => setShowLead(true), 15000); // 15s delay
+          return () => clearTimeout(timer);
+        }, []);
+        function submitLead(ev){ ev.preventDefault(); console.log('Lead phone:', phone); setShowLead(false); }
+        return e('div', null,
+          // 1. Sticky header (оставляем как есть)
+          e('div', { className: 'sticky-billboard' },
+            e('div', { className: 'billboard-inner' },
+              e('div', { className: 'logo' },
+                e('span', { style: { color: '#5D6F60', fontWeight: 700 } }, 'Pro'),
+                e('span', { style: { color: '#222', fontWeight: 500 } }, 'Travel')
+              ),
+              e('nav', { className: 'menu' },
+                e('a', { href: '#inside' }, 'Что внутри'),
+                e('a', { href: '#audience' }, 'Для кого'),
+                e('a', { href: '#benefits' }, 'Преимущества'),
+                e('a', { href: '#how' }, 'Как это работает'),
+                e('a', { href: '#doubts' }, 'Сомнения'),
+                e('a', { href: '#tariffs' }, 'Тарифы'),
+                e('a', { href: '#creators' }, 'О создателях'),
+                e('a', { href: '#reviews' }, 'Отзывы'),
+                e('a', { href: '#contacts' }, 'Контакты')
+              ),
+              e('button', { className: 'access-btn', onClick: () => window.open('https://prodaemturkeyprofi.getcourse.ru/page0_copy','_blank','noopener') }, 'Оформить доступ')
+            ),
+          showLead && e('div', { className:'lead-backdrop', role:'dialog', 'aria-modal': true },
+            e('div', { className:'lead-modal' },
+              e('button', { className:'lead-close', onClick: () => setShowLead(false), 'aria-label':'Закрыть' }, '×'),
+              e('h2', { className:'lead-heading' }, 'Начните развивать свои навыки'),
+              e('div', { className:'lead-accent-line' }, 'Получите доступ в промо канал бесплатно'),
+              e('p', { className:'lead-text' }, 'Мы регулярно пополняем базу: новые отели, правки, свежие инсайты. Оставьте номер — пришлём ссылку и будем делиться обновлениями.'),
+              e('form', { className:'lead-form', onSubmit: submitLead },
+                e('input', { className:'lead-input', type:'tel', placeholder:'Номер телефона', value: phone, onChange: ev => setPhone(ev.target.value), required:true }),
+                e('button', { className:'lead-submit', type:'submit' }, 'Отправить')
+              ),
+              e('div', { className:'lead-disclaimer' }, 'Нажимая Отправить, вы соглашаетесь получить несколько полезных сообщений о проекте. Без спама.')
+            )
+          )
+          ),
+          // 2. Hero section (оставляем как есть)
+          e('div', { className: 'section section-full hero' },
+            e('img', {
+              className: 'hero-bg',
+              src: '/images/hero.png',
+              alt: 'Фон',
+              draggable: false
+            }),
+            e('div', { className: 'hero-overlay' }),
+            e('div', { className: 'hero-content' },
+              e('div', { className: 'hero-pretitle' }, '130+ ОТЕЛЕЙ ТУРЦИИ В ГОТОВЫХ ОБЗОРАХ ДЛЯ ТУРАГЕНТОВ'),
+              e('div', { className: 'hero-brand' },
+                'PROдаём\u00A0Турцию', // NBSP to keep on one line
+                e('br'),
+                'PROфи'
+              ),
+              e('div', { className: 'hero-desc' }, 'Всё про отели Турции — структурировано, удобно, с экспертными выводами. То, что реально помогает в продажах'),
+              e('div', { className: 'hero-actions' },
+                e('button', { className: 'hero-btn-main', onClick: () => window.open('https://prodaemturkeyprofi.getcourse.ru/page0_copy','_blank','noopener') }, 'Оформить доступ'),
+                e('button', { className: 'hero-btn-secondary', onClick: () => window.open('https://t.me/promoProdaemTurkey','_blank','noopener') }, 'Заглянуть внутрь')
+              )
+            )
+          ),
+          // (удалена тестовая секция видео)
+            // (бывш. 5) Что тебя ждёт внутри проекта (benefits-section) — поднято на место 3
+            e('div', { className: 'section white section-full benefits-section', id: 'inside' },
+              e('div', { className: 'benefits-title' }, 'Что тебя ждёт внутри проекта:'),
+              e('div', { className: 'benefits-subtitle' }, 'Каждую неделю — новые материалы для быстрых продаж'),
+              e('div', { className: 'benefits-row' },
+                // 1
+                e('div', { className: 'benefit-item' },
+                  e('img', { className: 'benefit-img', src: '/images/2.png', alt: '' }),
+                  e('div', { className: 'benefit-caption' }, '100 % авторский контент. Только личные осмотры.'),
+                  e('div', { className: 'benefit-title' }, 'Видео и фото-обзоры отелей'),
+                  e('div', { className: 'benefit-desc' }, 'Реальные номера и инфраструктура без обработки.')
+                ),
+                // 2
+                e('div', { className: 'benefit-item' },
+                  e('img', { className: 'benefit-img', src: '/images/3.png', alt: '' }),
+                  e('div', { className: 'benefit-caption' }, 'Без логотипа и озвучки.'),
+                  e('div', { className: 'benefit-title' }, 'Готовые ролики для соцсетей'),
+                  e('div', { className: 'benefit-desc' }, '1 ролик до 1 минуты + 2 ролика по 15 сек — идеально для Instagram и TikTok.')
+                ),
+                // 3
+                e('div', { className: 'benefit-item' },
+                  e('img', { className: 'benefit-img', src: '/images/4.png', alt: '' }),
+                  e('div', { className: 'benefit-caption' }, 'Выводы по отелям, цепляющие заголовки и готовые формулировки.'),
+                  e('div', { className: 'benefit-title' }, 'Тексты и рекомендации'),
+                  e('div', { className: 'benefit-desc' }, 'Экономят время и помогают быстро донести ценность туристу.')
+                ),
+                // 4
+                e('div', { className: 'benefit-item' },
+                  e('img', { className: 'benefit-img', src: '/images/hero.png', alt: '' }),
+                  e('div', { className: 'benefit-caption' }, 'Уникальные и малоизвестные локации'),
+                  e('div', { className: 'benefit-title' }, 'Атмосферный контент'),
+                  e('div', { className: 'benefit-desc' }, 'Виды и эмоции, которые цепляют и приводят туристов именно к тебе.')
+                )
+              )
+            ),
+          // 4. Для кого этот проект (аудитория)
+          e('div', { className: 'section white section-full audience-section', id: 'audience' },
+            e('div', { className: 'audience-title' }, 'Для кого этот проект?'),
+            e('div', { className: 'audience-subtitle' }, 'Канал создан специально для тех, кто работает в туризме и хочет продавать быстрее.'),
+            e('div', { className: 'audience-row' },
+              // 1
+              e('div', { className: 'audience-item' },
+                e('svg', { className: 'audience-icon', viewBox: '0 0 110 110', fill: 'none' },
+                  e('circle', { cx: '55', cy: '55', r: '52', stroke: '#bbb', strokeWidth: '6' }),
+                  e('path', { d: 'M55 70c-13 0-24 6-24 13v7h48v-7c0-7-11-13-24-13z', fill: '#eee', stroke: '#bbb', strokeWidth: '3' }),
+                  e('path', { d: 'M55 60a15 15 0 1 0 0-30 15 15 0 0 0 0 30z', fill: '#fff', stroke: '#bbb', strokeWidth: '3' })
+                ),
+                e('div', { className: 'audience-label' }, 'Турагентам и менеджерам'),
+                e('div', { className: 'audience-desc' }, 'Чтобы не тратить часы на поиск материалов и тексты для туристов.')
+              ),
+              // 2
+              e('div', { className: 'audience-item' },
+                e('svg', { className: 'audience-icon', viewBox: '0 0 110 110', fill: 'none' },
+                  e('circle', { cx: '55', cy: '55', r: '52', stroke: '#bbb', strokeWidth: '6' }),
+                  e('rect', { x: '30', y: '50', width: '50', height: '35', rx: '4', fill: '#eee', stroke: '#bbb', strokeWidth: '3' }),
+                  e('rect', { x: '40', y: '60', width: '10', height: '10', rx: '2', fill: '#fff', stroke: '#bbb', strokeWidth: '2' }),
+                  e('rect', { x: '60', y: '60', width: '10', height: '10', rx: '2', fill: '#fff', stroke: '#bbb', strokeWidth: '2' })
+                ),
+                e('div', { className: 'audience-label' }, 'Владельцам агентств'),
+                e('div', { className: 'audience-desc' }, 'Для системной работы команды: единый стиль подачи, быстрые продажи, готовые инструменты')
+              ),
+              // 3
+              e('div', { className: 'audience-item' },
+                e('svg', { className: 'audience-icon', viewBox: '0 0 110 110', fill: 'none' },
+                  e('circle', { cx: '55', cy: '55', r: '52', stroke: '#bbb', strokeWidth: '6' }),
+                  e('path', { d: 'M55 35a20 20 0 1 1 0 40 20 20 0 0 1 0-40z', fill: '#eee', stroke: '#bbb', strokeWidth: '3' }),
+                  e('path', { d: 'M55 45a10 10 0 1 1 0 20 10 10 0 0 1 0-20z', fill: '#fff', stroke: '#bbb', strokeWidth: '2' })
+                ),
+                e('div', { className: 'audience-label' }, 'Новичкам в туризме'),
+                e('div', { className: 'audience-desc' }, 'Чтобы старт был лёгким — всё готово: фото, видео, тексты, формулировки.')
+              ),
+              // 4
+              e('div', { className: 'audience-item' },
+                e('svg', { className: 'audience-icon', viewBox: '0 0 110 110', fill: 'none' },
+                  e('circle', { cx: '55', cy: '55', r: '52', stroke: '#bbb', strokeWidth: '6' }),
+                  e('rect', { x: '35', y: '35', width: '40', height: '60', rx: '8', fill: '#eee', stroke: '#bbb', strokeWidth: '3' }),
+                  e('rect', { x: '50', y: '80', width: '10', height: '10', rx: '2', fill: '#fff', stroke: '#bbb', strokeWidth: '2' })
+                ),
+                e('div', { className: 'audience-label' }, 'Блогерам и SMM-щикам'),
+                e('div', { className: 'audience-desc' }, 'Для создания цепляющего контента о Турции без затрат на поездки и съёмки.')
+              )
+            )
+          ),
+          // (бывш. 3) Преимущества — теперь на месте 5
+          e('div', { className: 'section gray section-full features-section', id: 'benefits' },
+            e('div', { className: 'features-title' }, 'Преимущества проекта'),
+            e('div', { className: 'features-subtitle' }, 'Почему турагенты выбирают именно нас:'),
+            e('div', { className: 'features-grid' },
+              // 1
+              e('div', { className: 'feature-item' },
+                e('svg', { className: 'feature-icon', viewBox: '0 0 80 80', fill: 'none' },
+                  e('circle', { cx: '40', cy: '40', r: '32', fill: '#d3d3d3' }),
+                  e('path', { d: 'M40 24v16l12 6', stroke: '#888', strokeWidth: '3', strokeLinecap: 'round', strokeLinejoin: 'round' })
+                ),
+                e('div', { className: 'feature-label' }, 'Экономия времени'),
+                e('div', { className: 'feature-desc' }, 'Готовые тексты, фото и видео — без многочасового поиска.')
+              ),
+              // 2
+              e('div', { className: 'feature-item' },
+                e('svg', { className: 'feature-icon', viewBox: '0 0 80 80', fill: 'none' },
+                  e('circle', { cx: '40', cy: '40', r: '32', fill: '#d3d3d3' }),
+                  e('path', { d: 'M40 28v24M28 40h24', stroke: '#888', strokeWidth: '3', strokeLinecap: 'round' })
+                ),
+                e('div', { className: 'feature-label' }, 'Системный подход'),
+                e('div', { className: 'feature-desc' }, 'Единый стиль подачи, который усиливает доверие туриста.')
+              ),
+              // 3
+              e('div', { className: 'feature-item' },
+                e('svg', { className: 'feature-icon', viewBox: '0 0 80 80', fill: 'none' },
+                  e('circle', { cx: '40', cy: '40', r: '32', fill: '#d3d3d3' }),
+                  e('path', { d: 'M30 40l8 8 12-16', stroke: '#888', strokeWidth: '3', strokeLinecap: 'round', strokeLinejoin: 'round' })
+                ),
+                e('div', { className: 'feature-label' }, 'Проверенный контент'),
+                e('div', { className: 'feature-desc' }, 'Материалы созданы практикующими экспертами туризма.')
+              ),
+              // 4
+              e('div', { className: 'feature-item' },
+                e('svg', { className: 'feature-icon', viewBox: '0 0 80 80', fill: 'none' },
+                  e('circle', { cx: '40', cy: '40', r: '32', fill: '#d3d3d3' }),
+                  e('rect', { x: '28', y: '32', width: '24', height: '16', rx: '2', fill: '#fff', stroke: '#888', strokeWidth: '3' })
+                ),
+                e('div', { className: 'feature-label' }, 'Удобный формат'),
+                e('div', { className: 'feature-desc' }, 'Доступ к базе 24/7 с телефона или компьютера.')
+              ),
+              // 5
+              e('div', { className: 'feature-item' },
+                e('svg', { className: 'feature-icon', viewBox: '0 0 80 80', fill: 'none' },
+                  e('circle', { cx: '40', cy: '40', r: '32', fill: '#d3d3d3' }),
+                  e('rect', { x: '32', y: '32', width: '16', height: '16', rx: '2', fill: '#fff', stroke: '#888', strokeWidth: '3' }),
+                  e('rect', { x: '36', y: '36', width: '8', height: '8', rx: '1', fill: '#d3d3d3' })
+                ),
+                e('div', { className: 'feature-label' }, 'Подходит всем'),
+                e('div', { className: 'feature-desc' }, 'И новичкам, и опытным агентам, и владельцам агентств.')
+              ),
+              // 6
+              e('div', { className: 'feature-item' },
+                e('svg', { className: 'feature-icon', viewBox: '0 0 80 80', fill: 'none' },
+                  e('circle', { cx: '40', cy: '40', r: '32', fill: '#d3d3d3' }),
+                  e('rect', { x: '32', y: '32', width: '16', height: '16', rx: '2', fill: '#fff', stroke: '#888', strokeWidth: '3' }),
+                  e('rect', { x: '36', y: '36', width: '8', height: '8', rx: '1', fill: '#d3d3d3' })
+                ),
+                e('div', { className: 'feature-label' }, 'Продажи без усилий'),
+                e('div', { className: 'feature-desc' }, 'Формулировки и визуалы, которые реально закрывают сделки.')
+              )
+            )
+          ),
+          // (бывш. 6) Как это работает (steps) — теперь на месте 6
+          e('div', { className: 'section gray section-full steps-section', id: 'how' },
+            e('div', { className: 'steps-title' }, 'Как это работает'),
+            e('div', { className: 'steps-row' },
+              // 1
+              e('div', { className: 'step-item' },
+                e('div', { className: 'step-number' }, [ 'Выбираете', e('br'), 'тариф' ]),
+                e('div', { className: 'step-desc' }, 'Определяете подходящий пакет материалов под свой формат работы.')
+              ),
+              // 2
+              e('div', { className: 'step-item' },
+                e('div', { className: 'step-number' }, [ 'Получаете', e('br'), 'доступ' ]),
+                e('div', { className: 'step-desc' }, 'Мгновенный вход в закрытую базу с телефона или компьютера.')
+              ),
+              // 3
+              e('div', { className: 'step-item' },
+                e('div', { className: 'step-number' }, [ 'Используете', e('br'), 'готовые', e('br'), 'материалы' ]),
+                e('div', { className: 'step-desc' }, 'Тексты, фото и видео — адаптируете под соцсети, рассылки, сайты.')
+              ),
+              // 4
+              e('div', { className: 'step-item' },
+                e('div', { className: 'step-number' }, [ 'Продаёте', e('br'), 'проще' ]),
+                e('div', { className: 'step-desc' }, 'Ваш турист получает понятное и красивое предложение, а вы — бронь без лишних усилий.')
+              )
+            )
+          ),
+          // 7. Сомнения — прочь.
+          e('div', { className: 'section section-full gray doubts-section', id: 'doubts' },
+            e('div', { className: 'doubts-title' }, 'Сомнения — прочь.'),
+            e('div', { className: 'doubts-grid' },
+              // row 1
+              e('div', { className: 'doubt-item' },
+                e('h3', { className: 'doubt-q' }, 'Я новичок, справлюсь ли я?'),
+                e('p', { className: 'doubt-a' }, 'Да, проект создан и для новичков. Всё максимально простым языком, плюс поддержка.')
+              ),
+              e('div', { className: 'doubt-item' },
+                e('h3', { className: 'doubt-q' }, 'У меня совсем нет времени, стоит ли начинать?'),
+                e('p', { className: 'doubt-a' }, 'Да, потому что материалы уже готовы: бери и используй. Экономишь часы на поиске и написании.')
+              ),
+              e('div', { className: 'doubt-item' },
+                e('h3', { className: 'doubt-q' }, 'А если туристы зададут сложные вопросы?'),
+                e('p', { className: 'doubt-a' }, 'Мы собрали ответы на частые возражения туристов. Ты всегда будешь вооружён готовыми фразами.')
+              ),
+              e('div', { className: 'doubt-item' },
+                e('h3', { className: 'doubt-q' }, 'Вдруг база окажется неактуальной?'),
+                e('p', { className: 'doubt-a' }, 'Мы регулярно обновляем материалы. Ты получаешь самую свежую информацию, а не прошлогодние остатки.')
+              ),
+              // row 2
+              e('div', { className: 'doubt-item' },
+                e('h3', { className: 'doubt-q' }, 'Я боюсь, что не смогу адаптировать всё под себя.'),
+                e('p', { className: 'doubt-a' }, 'Это легко: структура универсальная, оставляешь суть и добавляешь свой стиль.')
+              ),
+              e('div', { className: 'doubt-item' },
+                e('h3', { className: 'doubt-q' }, 'Мне кажется, цена высокая.'),
+                e('p', { className: 'doubt-a' }, 'На деле — это твоя экономия: один контракт с туристом окупит стоимость базы в несколько раз.')
+              ),
+              e('div', { className: 'doubt-item' },
+                e('h3', { className: 'doubt-q' }, 'Я не очень разбираюсь в соцсетях, получится ли применять материалы?'),
+                e('p', { className: 'doubt-a' }, 'Конечно, да. Мы даём готовый контент и инструкции — не нужно быть SMM-специалистом.')
+              ),
+              e('div', { className: 'doubt-item' },
+                e('h3', { className: 'doubt-q' }, 'А если у меня не получится сразу?'),
+                e('p', { className: 'doubt-a' }, 'Ты не останешься один: есть поддержка и примеры, чтобы двигаться пошагово.')
+              )
+            )
+          ),
+          // 8-10. Заглушки
+          e('div', { className: 'section section-full tariffs-section', id: 'tariffs' },
+            e('div', { className: 'tariffs-bg' },
+              e('video', {
+                className: 'tariffs-bg-video',
+                src: '/video/04c1f9a1-b2d8-4450-8d26-86079c4fbe2c.mp4.mp4',
+                autoPlay: true,
+                muted: true,
+                loop: true,
+                playsInline: true,
+                preload: 'auto'
+              })
+            ),
+            e('div', { className: 'tariffs-title' }, 'ТАРИФЫ'),
+            e('div', { className: 'tariffs-subtitle' }, 'Оплачивая подписку вы получаете доступ ко всему ранее размещённому контенту проекта!'),
+            e('div', { className: 'tariffs-row' },
+              // Promo left
+              e('div', { className: 'tariff-card promo' },
+                e('div', { className: 'promo-badge' }, 'АКЦИЯ'),
+                e('div', { className: 'tariff-name' }, 'Доступ на 1 день'),
+                e('div', { className: 'tariff-price' }, '100 руб.'),
+                e('button', { className: 'tariff-btn', onClick: () => window.open('https://prodaemturkeyprofi.getcourse.ru/page0_copy','_blank','noopener') }, 'Купить тариф')
+              ),
+              // 1 month
+              e('div', { className: 'tariff-card' },
+                e('div', { className: 'tariff-name' }, 'Доступ к материалам\nна 1 месяц'),
+                e('div', { className: 'tariff-price' }, '999 руб.'),
+                e('button', { className: 'tariff-btn', onClick: () => window.open('https://prodaemturkeyprofi.getcourse.ru/page0_copy','_blank','noopener') }, 'Купить тариф')
+              ),
+              // 3 months
+              e('div', { className: 'tariff-card' },
+                e('div', { className: 'tariff-name' }, 'Доступ к материалам\nна 3 месяца'),
+                e('div', { className: 'tariff-price' }, '2699 руб.'),
+                e('button', { className: 'tariff-btn', onClick: () => window.open('https://prodaemturkeyprofi.getcourse.ru/page0_copy','_blank','noopener') }, 'Купить тариф')
+              ),
+              // 6 months
+              e('div', { className: 'tariff-card' },
+                e('div', { className: 'tariff-name' }, 'Доступ к материалам\nна 6 месяцев'),
+                e('div', { className: 'tariff-price' }, '4999 руб.'),
+                e('button', { className: 'tariff-btn', onClick: () => window.open('https://prodaemturkeyprofi.getcourse.ru/page0_copy','_blank','noopener') }, 'Купить тариф')
+              ),
+              // Promo right
+              e('div', { className: 'tariff-card promo' },
+                e('div', { className: 'promo-badge' }, 'АКЦИЯ'),
+                e('div', { className: 'tariff-name' }, 'Бессрочный доступ'),
+                e('div', { className: 'tariff-price' }, '30 000 руб.'),
+                e('button', { className: 'tariff-btn', onClick: () => window.open('https://prodaemturkeyprofi.getcourse.ru/page0_copy','_blank','noopener') }, 'Купить тариф')
+              )
+            )
+          ),
+          e('div', { className: 'section section-full gray' },
+            e('div', { className: 'section section-full creators-section', id: 'creators' },
+              e('div', { className: 'creators-title' }, 'О создателях'),
+              e('div', { className: 'creators-inner' },
+                e('div', { className: 'creators-text' },
+                  e('p', null, 'Мы — команда создателей проекта, объединённых одной целью: делать понятные сервисы и честный контент о путешествиях. Наш опыт — это десятки отснятых отелей, сотни километров дорог и тысячи вопросов, на которые мы нашли ответы, чтобы сэкономить ваше время.'),
+                  e('p', null, 'В работе мы ценим простоту, факты и живые детали. Проверяем всё лично, чтобы рекомендации были не рекламой, а реальной пользой. Если коротко — мы делаем так, как хотели бы для себя.')
+                ),
+                e('div', { className: 'creators-photo-box' },
+                  e('img', { className: 'creators-photo-img', src: '/images/creators.jpg', alt: 'Создатели проекта' })
+                )
+              )
+            )
+          ),
+          e('div', { className: 'section section-full white' },
+            e('div', { className: 'section section-full reviews-section', id: 'reviews' },
+              e('div', { className: 'reviews-title' }, 'Отзывы'),
+              // Лента 1
+              e('div', { className: 'reviews-track-wrapper' },
+                e('div', { className: 'reviews-track' },
+                  ...Array.from({ length: 3 }).flatMap(() => [
+                    e('div', { className: 'review-card' },
+                      e('div', { className: 'review-text' }, 'Очень полезная база: экономлю уйму времени на подготовку предложений клиентам.'),
+                      e('div', { className: 'review-author' }, 'Алина'),
+                      e('div', { className: 'review-role' }, 'Турагент')
+                    ),
+                    e('div', { className: 'review-card' },
+                      e('div', { className: 'review-text' }, 'Фото и тексты качественные, не приходится переписывать — просто адаптирую под стиль.'),
+                      e('div', { className: 'review-author' }, 'Марина'),
+                      e('div', { className: 'review-role' }, 'Агентство')
+                    ),
+                    e('div', { className: 'review-card' },
+                      e('div', { className: 'review-text' }, 'С готовыми формулировками стало проще закрывать возражения туристов.'),
+                      e('div', { className: 'review-author' }, 'Игорь'),
+                      e('div', { className: 'review-role' }, 'Частный консультант')
+                    ),
+                    e('div', { className: 'review-card' },
+                      e('div', { className: 'review-text' }, 'Обновления каждую неделю — всегда что-то свежее, это мотивирует.'),
+                      e('div', { className: 'review-author' }, 'Светлана'),
+                      e('div', { className: 'review-role' }, 'Travel-менеджер')
+                    )
+                  ])
+                )
+              ),
+              // Лента 2 (обратное направление)
+              e('div', { className: 'reviews-track-wrapper' },
+                e('div', { className: 'reviews-track reverse' },
+                  ...Array.from({ length: 3 }).flatMap(() => [
+                    e('div', { className: 'review-card' },
+                      e('div', { className: 'review-text' }, 'Структурировано и понятно. Даже новичку легко разобраться и стартовать.'),
+                      e('div', { className: 'review-author' }, 'Дарья'),
+                      e('div', { className: 'review-role' }, 'Начинающий агент')
+                    ),
+                    e('div', { className: 'review-card' },
+                      e('div', { className: 'review-text' }, 'Материалы помогли сократить подготовку предложений почти вдвое.'),
+                      e('div', { className: 'review-author' }, 'Антон'),
+                      e('div', { className: 'review-role' }, 'Агент')
+                    ),
+                    e('div', { className: 'review-card' },
+                      e('div', { className: 'review-text' }, 'Люблю, что всё без воды — только то, что помогает в продаже.'),
+                      e('div', { className: 'review-author' }, 'Катя'),
+                      e('div', { className: 'review-role' }, 'Продажи')
+                    ),
+                    e('div', { className: 'review-card' },
+                      e('div', { className: 'review-text' }, 'С поддержкой стало спокойнее работать с нестандартными запросами.'),
+                      e('div', { className: 'review-author' }, 'Роман'),
+                      e('div', { className: 'review-role' }, 'Турагент')
+                    )
+                  ])
+                )
+              )
+            )
+          ),
+          // 11. Футер (контакты и кнопки)
+          e('div', { className: 'section-contacts', id: 'contacts' },
+            e('div', { className: 'contacts-content' },
+              e('div', { className: 'contacts-left' },
+                e('div', { className: 'contacts-title' }, 'Контакты'),
+                e('div', { className: 'contacts-desc' }, 'Свяжитесь с нами для получения доступа или по вопросам сотрудничества.')
+              ),
+              e('div', { className: 'contacts-actions' },
+                e('a', { className: 'tg-btn', href: 'https://t.me/Geniuses_touch', target: '_blank', rel: 'noopener noreferrer' },
+                  e('svg', { className: 'tg-ico', viewBox: '0 0 20 20', fill: 'none' },
+                    e('circle', { cx: '10', cy: '10', r: '10', fill: '#229ED9' }),
+                    e('path', { d: 'M6 10l3 3 5-7', stroke: '#fff', strokeWidth: '2', strokeLinecap: 'round', strokeLinejoin: 'round' })
+                  ),
+                  'Написать в Telegram'
+                ),
+                e('a', { className: 'mail-btn', href: 'mailto:b2b@smotrimhotel.ru' }, 'b2b@smotrimhotel.ru')
+              )
+            ),
+            e('div', { className: 'contacts-footer' },
+              e('div', { className: 'contacts-footer-inner', style: { justifyContent: 'flex-start' } },
+                e('div', { className: 'contacts-copy' }, '© PROдаём Турцию PROфи, 2025')
+              )
+            )
+          )
+        );
+      }
+      ReactDOM.createRoot(document.getElementById('root')).render(e(App));
+    </script>

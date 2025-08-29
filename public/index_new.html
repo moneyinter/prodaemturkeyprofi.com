@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Site</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <style>
+      body { margin: 0; }
+      .sticky-billboard {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        background: #f8f8f6;
+        min-height: 55px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        display: flex;
+        align-items: center;
+      }
+      .billboard-inner {
+        width: 100vw;
+        max-width: 100vw;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 32px;
+        height: 55px;
+      }
+      .logo {
+        font-size: 22px;
+        font-family: Arial, sans-serif;
+        display: flex;
+        align-items: center;
+        font-weight: 700;
+        letter-spacing: -1px;
+      }
+      .menu {
+        display: flex;
+        gap: 28px;
+        margin-left: 40px;
+      }
+      .menu a {
+        color: #222;
+        text-decoration: none;
+        font-size: 15px;
+        font-family: Arial, sans-serif;
+        font-weight: 400;
+        transition: color 0.2s;
+      }
+      .menu a:hover {
+        color: #8a9a3f;
+      }
+      .access-btn {
+        background: linear-gradient(90deg, #bfc48a 0%, #8a9a3f 100%);
+        color: #fff;
+        border: none;
+        border-radius: 22px;
+        padding: 7px 32px;
+        font-size: 16px;
+        font-family: Arial, sans-serif;
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        transition: background 0.2s;
+      }
+      .access-btn:hover {
+        background: linear-gradient(90deg, #8a9a3f 0%, #bfc48a 100%);
+      }
+      .section {
+        min-height: 100px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+      }
+      .gray { background: #f0f0f0; }
+      .white { background: #fff; }
+      .section-full {
+        min-height: calc(100vh - 55px);
+        height: calc(100vh - 55px);
+        box-sizing: border-box;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="text/javascript">
+      const e = React.createElement;
+      function App() {
+        return e('div', null,
+          e('div', { className: 'sticky-billboard' },
+            e('div', { className: 'billboard-inner' },
+              e('div', { className: 'logo' },
+                e('span', { style: { color: '#8a9a3f', fontWeight: 700 } }, 'Pro'),
+                e('span', { style: { color: '#222', fontWeight: 500 } }, 'Travel')
+              ),
+              e('nav', { className: 'menu' },
+                e('a', { href: '#about' }, 'О проекте'),
+                e('a', { href: '#benefits' }, 'Преимущества'),
+                e('a', { href: '#tariffs' }, 'Тарифы'),
+                e('a', { href: '#contacts' }, 'Контакты')
+              ),
+              e('button', { className: 'access-btn' }, 'Оформить доступ')
+            )
+          ),
+          e('div', { className: 'section white section-full' }, 'Секция 2'),
+          e('div', { className: 'section gray' }, 'Секция 3'),
+          e('div', { className: 'section white' }, 'Секция 4'),
+          e('div', { className: 'section gray' }, 'Секция 5'),
+          e('div', { className: 'section white' }, 'Секция 6'),
+          e('div', { className: 'section gray' }, 'Секция 7'),
+          e('div', { className: 'section white' }, 'Секция 8'),
+          e('div', { className: 'section gray' }, 'Секция 9'),
+          e('div', { className: 'section white' }, 'Секция 10'),
+          e('div', { className: 'section gray' }, 'Секция 11')
+        );
+      }
+      ReactDOM.createRoot(document.getElementById('root')).render(e(App));
+    </script>
+  </body>
+</html>
